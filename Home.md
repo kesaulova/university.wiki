@@ -7,7 +7,9 @@ Welcome to the university wiki!
 
 [Viterbi algorithm](#Viterbi)  
 
-[Model training](#Training)    
+[Model training](#Training)   
+
+ 
 
 Вся теория доступна в файле [Theory.pdf](https://github.com/kesaulova/university/blob/master/Theory.pdf).
 
@@ -18,7 +20,7 @@ Welcome to the university wiki!
 Чтобы избежать underflow, рассматривается логарифмированная модель и соответственно изменяются все алгоритмы.
 
 <a name=“headers”/>
-### Log-model
+# Log-model
 Вся дополнительная математика собрана в файле [addmath.py](https://github.com/kesaulova/university/commit/77c1225791cfd4ad8319be125c337276c9555e5f)
 
 + `log_sum(loga, logb)` - вычисляет log(a + b), когда известны log(a), log(b).
@@ -35,7 +37,7 @@ Welcome to the university wiki!
 
 + `log_sum_arrays(a_tmp, b_tmp)` - логарифм от поэлементной суммы массивов произвольной размерности.
 
-### HMM
+# HMM
 Сама скрытая марковская модель. Реализована в файле [hmm.py](https://github.com/kesaulova/university/blob/master/hmm.py).
 
 `class homopolymer`
@@ -96,7 +98,7 @@ file_name - файл для записи параметров модели.
 
 + `homopolymer_to_nucleotide(sequence)` - вспомогательная функция.
 
-### Viterbi
+# Viterbi
 Алгоритм для нахождения наиболее вероятной скрытой последовательности состояний, когда известная наблюдаемая последовательность. 
 
 На каждом шаге опре
@@ -114,8 +116,8 @@ file_name - файл для записи параметров модели.
 + `length_last_hp(read)`, `length_first_hp(read)`, `process_read(read)` - вспомогательные функции для подсчета длины первого, последнего гомополимера строки и создания массива с длиной всех гомополимеров.
 + `process_read(read)` - возвращает массив с длиной, равной длине строки, на каждой позиции - наибольшая длина гомополимера, заканчивающегося в этой позиции.
 
-### Training
-Реализовано в файле [EM_algorithm.py](https://github.com/kesaulova/university/blob/master/EM_algorithm.py)
+# Training
+Алгоритмы реализованы в файле [EM_algorithm.py](https://github.com/kesaulova/university/blob/master/EM_algorithm.py)
 
 За описанием переменных см. файл с теорией [Theory.pdf](https://github.com/kesaulova/university/blob/master/Theory.pdf).
 ## Forward-backward алгоритм
@@ -132,7 +134,9 @@ file_name - файл для записи параметров модели.
 Основная функция. Возвращает параметры для новой HMM: ins_base_call, length_call_match, length_call_ins, transition_matrix, new_b, new_sigma (последние два - параметры для распределения Лапласа и лог-нормального, с помощью которых посчитаны length_call_match, length_call_ins).
 
 Входные параметры:
+
     + training_set - набор пар чтение-референс, на котором осуществляется тренировка модели;
+
     + base_model - параметры модели на текущий момент;
     + max_hp_len - максимальная длина гомополимера, вычисленная по референсу;
     + b - вектор с параметрами масштаба для распределения Лапласа;
@@ -146,6 +150,28 @@ file_name - файл для записи параметров модели.
 Для пары (pair) из датасета подсчитываются значения \xi, \gamma. Затем на их основании обновляются матрицы T, L, B (см. теорию).
 + `count_missing_variables(model, read_tmp, reference_tmp)`
 Для данных рида (read_tmp) и референса (reference_tmp) подсчитываются forward-backward переменные, с помощью которых считаются \xi, \gamma.
+
 На этом этапе можно проверить, правильно ли считаются forward-backward переменные.
 
-+ `len_max_hp_start(sequence)`, `len_max_hp_end(sequence)` - вспомогательные функции. Для каждой позиции sequence подсчитывают длину максимального гомополимера, начинающегося/заканчивающегося в это позиции.
++ `len_max_hp_start(sequence)`, `len_max_hp_end(sequence)` - вспомогательные функции. Для каждой позиции sequence подсчитывают длину максимального гомополимера, начинающегося или заканчивающегося в это позиции.
+
+## Процедура тренировки 
+Файл [model_training.py](https://github.com/kesaulova/university/blob/master/model_training.py)
+
++ `main(par_file_name, train_set_filename, cur_len, max_iterations)` 
+    + par_file_name - файл, куда будут записываться параметры;
+    + train_set_filename - откуда будет прочитываться датасет;
+    + cur_len - какой длины хотим брать строки;
+    + max_iterations - количество пар, на котором будет осуществляться тренировка;
+Прочитывает датасет из файла, считает его правдоподобие. Отправляет в update_parameters, получает новые параметры, пересчитывает правдоподобие. Процедура повторяется до желаемой сходимости значения функции правдоподобия.
++ `count_likelihood(train_set, model, cur_len, num_proc)`
+    + train_set - датасет;
+    + model - текущая модель;
+    + cur_len - строки такой длины (или меньше) мы рассматриваем;
+    + num_proc - какое количество процессоров доступно.
+
+Функция для подсчета логарифма правдоподобия. Параллелится. Для реализации параллельности понадобилась дополнительная фунция `count_lik_outer(pair)`, которая просто вызывает для пары строк Витерби и возвращает вероятность.
++ `form_train_parameters(fasta_name)`
+
+Подсчитывает частоту гомополимеров из fasta-файла (референса), вычисляет наибольшую длину. Заодно считаем для полученных их сферического вакуума (в данном случае из статьи) параметров параметры для Лапаласа.
++ `read_set_from_file(file_name)`, `write_likelihood(f_name, val)` - вспомогательные функции для работы с файлами.
