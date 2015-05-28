@@ -9,7 +9,7 @@ Welcome to the university wiki!
 
 [Model training](#Training)    
 
-Вся теория доступна в файле [Theory.pdf](https://github.com/kesaulova/university/blob/master/Theory.pdf)
+Вся теория доступна в файле [Theory.pdf](https://github.com/kesaulova/university/blob/master/Theory.pdf).
 
 Программа осуществляет процедуру оценки параметров скрытой марковской модели (далее HMM) для гомополимеров. Для этого реализованы алгоритмы:
 1. Forward-Backward;
@@ -18,7 +18,7 @@ Welcome to the university wiki!
 Чтобы избежать underflow, рассматривается логарифмированная модель и соответственно изменяются все алгоритмы.
 
 <a name=“headers”/>
-## Log-model
+### Log-model
 Вся дополнительная математика собрана в файле [addmath.py](https://github.com/kesaulova/university/commit/77c1225791cfd4ad8319be125c337276c9555e5f)
 
 + `log_sum(loga, logb)` - вычисляет log(a + b), когда известны log(a), log(b).
@@ -35,7 +35,7 @@ Welcome to the university wiki!
 
 + `log_sum_arrays(a_tmp, b_tmp)` - логарифм от поэлементной суммы массивов произвольной размерности.
 
-## HMM
+### HMM
 Сама скрытая марковская модель. Реализована в файле [hmm.py](https://github.com/kesaulova/university/blob/master/hmm.py).
 
 `class homopolymer`
@@ -96,7 +96,7 @@ file_name - файл для записи параметров модели.
 
 + `homopolymer_to_nucleotide(sequence)` - вспомогательная функция.
 
-## Viterbi
+### Viterbi
 Алгоритм для нахождения наиболее вероятной скрытой последовательности состояний, когда известная наблюдаемая последовательность. 
 
 На каждом шаге опре
@@ -114,15 +114,18 @@ file_name - файл для записи параметров модели.
 + `length_last_hp(read)`, `length_first_hp(read)`, `process_read(read)` - вспомогательные функции для подсчета длины первого, последнего гомополимера строки и создания массива с длиной всех гомополимеров.
 + `process_read(read)` - возвращает массив с длиной, равной длине строки, на каждой позиции - наибольшая длина гомополимера, заканчивающегося в этой позиции.
 
+### Training
+Реализовано в файле [EM_algorithm.py](https://github.com/kesaulova/university/blob/master/EM_algorithm.py)
 
- 
+За описанием переменных см. файл с теорией [Theory.pdf](https://github.com/kesaulova/university/blob/master/Theory.pdf).
+## Forward-backward алгоритм
+Подсчитываются forward, backward переменные, и по p(x) проверяется, что они посчитаны верно (эта вероятность, посчитанная по ним, должна быть одинаковой в обоих случаях).
++ `count_forward(read_tmp, reference_tmp, model)`
++ `count_backward(read_tmp, reference_tmp, model)`
 
+## EM-алгоритм
 
-
-
-
-
-
-
-
-## Training
++ `update_parameters(training_set, base_model, max_hp_len, b, sigma, hp_freq, len_string, max_iterations, step, num_proc)`
++ `process_pair(pair)`
++ ``
++ ``
