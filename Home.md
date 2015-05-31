@@ -99,6 +99,7 @@ file_name - файл для записи параметров модели.
 + `homopolymer_to_nucleotide(sequence)` - вспомогательная функция.
 
 # Viterbi
+[Viterbi.py](https://github.com/kesaulova/university/blob/master/Viterbi.py)
 Алгоритм для нахождения наиболее вероятной скрытой последовательности состояний, когда известная наблюдаемая последовательность. 
 
 На каждом шаге опре
