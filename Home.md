@@ -1,13 +1,4 @@
-Welcome to the university wiki!
-
-##### Table of Contents  
-[Log-model](#Log-model)
-
-[HMM](#HMM)
-
-[Viterbi algorithm](#Viterbi)  
-
-[Model training](#Training)   
+  
 
  
 
